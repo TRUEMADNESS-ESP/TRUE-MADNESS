@@ -347,7 +347,7 @@
     <script>
         const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V";
         const BOOKING_WHATSAPP_NUMBER = "923241830413";
-        const STORAGE_KEY = "true_madness_tours_v2";
+        const STORAGE_KEY = "true_madness_tours_v3";
 
         function getBookingWhatsAppUrl(message) {
             return `https://wa.me/${BOOKING_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -372,30 +372,6 @@
                 status: "Open",
                 notes: "ALL MATCHES LIVE + CASTING WITH GFX/VFX WORK",
                 poster: "POSTER.jpeg"
-            },
-            {
-                id: "tm-1",
-                title: "TRUE MADNESS Invitational",
-                date: "2026-12-28",
-                time: "9:00 PM PKT",
-                entry: "250",
-                pp: "5,000",
-                format: "Squad | 24 Teams",
-                status: "Open",
-                notes: "Erangel + Miramar. Fair play rules apply.",
-                poster: ""
-            },
-            {
-                id: "tm-2",
-                title: "Winter Championship",
-                date: "2026-12-28",
-                time: "9:00 PM PKT",
-                entry: "300",
-                pp: "10,000",
-                format: "Squad | 24 Teams",
-                status: "Open",
-                notes: "Erangel + Miramar. Fair play rules apply.",
-                poster: "winter-cup.png"
             }
         ];
 
@@ -438,7 +414,7 @@
                     </div>`;
 
                 const bookingUrl = getBookingWhatsAppUrl(
-                    `I want to book a slot for TRUE MADNESS Daily Scrim (${s.time} - ${s.label}).`
+                    `I want to book a slot for TRUE MADNESS Daily Scrim (${s.time} -${s.label}).`
                 );
 
                 return `<div class="p-6 rounded-2xl bg-cyber-card border ${cardBorder} flex flex-col justify-between hover:border-cyber-cyan/50 transition-all">
@@ -447,8 +423,7 @@
                             <span class="font-display font-bold text-xl text-white">${s.time}</span>
                             <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${badgeClass}">${s.dual ? "T1 & T2" : "Standard"}</span>
                         </div>
-                        <p class="text-xs text-slate-400 mb-5">${s.label}</p>
-                        ${body}
+                        <p class="text-xs text-slate-400 mb-5">${s.label}</p>${body}
                     </div>
                     <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer"
                        class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
@@ -487,170 +462,9 @@
 
             grid.innerHTML = tours.map((t, idx) => {
                 const bookingUrl = getBookingWhatsAppUrl(
-                    `I want to book a slot for TRUE MADNESS Tournament: ${t.title} (Entry: ${t.entry}, PP: ${t.pp}).`
+                    `I want to book a slot for TRUE MADNESS Tournament: ${t.title} (Entry: ${t.entry}, PP:${t.pp}).`
                 );
 
                 return `
                 <div class="rounded-2xl bg-cyber-card border border-slate-800 hover:border-cyber-purple/50 overflow-hidden flex flex-col transition-all group">
-                    <div class="relative aspect-video bg-obsidian border-b border-slate-800 overflow-hidden ${t.poster ? "cursor-zoom-in poster-trigger" : ""}" data-index="${idx}">
-                        ${t.poster
-                            ? `<img src="${t.poster}" alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
-                            : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-600"><i class="fa-regular fa-image text-3xl mb-2"></i><span class="font-display text-xs uppercase tracking-widest">Poster Coming Soon</span></div>`
-                        }
-                        <button type="button" data-id="${t.id}" title="Delete"
-                                class="delete-tour-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/70 hover:bg-rose-600 text-slate-200 flex items-center justify-center text-xs transition-colors">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs mb-1.5">
-                                <span class="text-cyber-purple font-semibold">${t.date} • ${t.time}</span>
-                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${t.status}</span>
-                            </div>
-                            <h3 class="font-display font-bold text-lg text-white mb-1.5">${t.title}</h3>
-                            <p class="text-xs text-slate-400 mb-4">${t.notes || t.format || "Join WhatsApp channel for details."}</p>
-                        </div>
-                        <div>
-                            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-obsidian border border-slate-800 text-xs mb-4">
-                                <div><span class="text-slate-500 block">Entry</span><strong class="text-white">${t.entry}</strong></div>
-                                <div><span class="text-slate-500 block">Prize Pool</span><strong class="text-emerald-400">${t.pp} PP</strong></div>
-                            </div>
-                            <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer"
-                               class="w-full py-2.5 rounded-xl bg-cyber-purple hover:bg-fuchsia-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
-                                <i class="fa-brands fa-whatsapp"></i><span>Book Slot</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            `;
-            }).join("");
-
-            const currentTours = loadTours();
-            grid.querySelectorAll(".poster-trigger").forEach(el => {
-                el.addEventListener("click", () => {
-                    const tour = currentTours[Number(el.dataset.index)];
-                    if (tour && tour.poster) openLightbox(tour.poster);
-                });
-            });
-
-            grid.querySelectorAll(".delete-tour-btn").forEach(btn => {
-                btn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    saveTours(loadTours().filter(t => t.id !== btn.dataset.id));
-                    renderTours();
-                    showToast("Tournament removed");
-                });
-            });
-        }
-
-        function openLightbox(src) {
-            document.getElementById("lightbox-img").src = src;
-            const el = document.getElementById("poster-lightbox");
-            el.classList.remove("hidden");
-            el.classList.add("flex");
-        }
-
-        function closeLightbox() {
-            const el = document.getElementById("poster-lightbox");
-            el.classList.add("hidden");
-            el.classList.remove("flex");
-        }
-
-        const tourModal = document.getElementById("tour-modal");
-        document.getElementById("open-tour-modal-btn").addEventListener("click", () => {
-            tourModal.classList.remove("hidden");
-            tourModal.classList.add("flex");
-        });
-        const closeTourModal = () => {
-            tourModal.classList.add("hidden");
-            tourModal.classList.remove("flex");
-        };
-        document.getElementById("close-tour-modal-btn").addEventListener("click", closeTourModal);
-        document.getElementById("cancel-tour-modal-btn").addEventListener("click", closeTourModal);
-        document.getElementById("close-lightbox-btn").addEventListener("click", closeLightbox);
-        document.getElementById("poster-lightbox").addEventListener("click", (e) => {
-            if (e.target.id === "poster-lightbox") closeLightbox();
-        });
-
-        document.getElementById("reset-tours-btn").addEventListener("click", () => {
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem("true_madness_tours_v1");
-            renderTours();
-            showToast("Default tournaments restored");
-        });
-
-        function setPosterPreview(src) {
-            currentPosterData = src || "";
-            const wrap = document.getElementById("tour-poster-preview-wrap");
-            const clearBtn = document.getElementById("clear-poster-btn");
-            if (currentPosterData) {
-                document.getElementById("tour-poster-preview").src = currentPosterData;
-                wrap.classList.remove("hidden");
-                clearBtn.classList.remove("hidden");
-            } else {
-                wrap.classList.add("hidden");
-                clearBtn.classList.add("hidden");
-            }
-        }
-
-        document.getElementById("tour-poster-file").addEventListener("change", (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                document.getElementById("tour-poster-url").value = "";
-                setPosterPreview(ev.target.result);
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById("tour-poster-url").addEventListener("input", (e) => {
-            setPosterPreview(e.target.value.trim());
-        });
-
-        document.getElementById("clear-poster-btn").addEventListener("click", () => {
-            document.getElementById("tour-poster-file").value = "";
-            document.getElementById("tour-poster-url").value = "";
-            setPosterPreview("");
-        });
-
-        document.getElementById("add-tour-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const tours = loadTours();
-            tours.unshift({
-                id: Date.now().toString(),
-                title: document.getElementById("tour-title").value.trim(),
-                date: document.getElementById("tour-date").value,
-                time: document.getElementById("tour-time").value.trim(),
-                entry: document.getElementById("tour-entry").value.trim(),
-                pp: document.getElementById("tour-pp").value.trim(),
-                format: document.getElementById("tour-format").value.trim(),
-                status: document.getElementById("tour-status").value,
-                notes: document.getElementById("tour-notes").value.trim(),
-                poster: currentPosterData || document.getElementById("tour-poster-url").value.trim()
-            });
-            saveTours(tours);
-            renderTours();
-            e.target.reset();
-            setPosterPreview("");
-            closeTourModal();
-            showToast("Tournament published!");
-        });
-
-        document.getElementById("contact-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            e.target.reset();
-            showToast("Inquiry received! Check our WhatsApp channel for fast updates.");
-        });
-
-        const mobileBtn = document.getElementById("mobile-menu-btn");
-        const mobileMenu = document.getElementById("mobile-menu");
-        mobileBtn.addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
-        document.querySelectorAll(".mobile-link").forEach(a => a.addEventListener("click", () => mobileMenu.classList.add("hidden")));
-
-        renderScrims();
-        renderTours();
-    </script>
-</body>
-</html>
+                    <div class="relative aspect-video bg-obsidian border-b border-slate-800 overflow-hidden ${t.
