@@ -323,4 +323,242 @@
 
                 <div class="pt-2 flex gap-3">
                     <button type="button" id="cancel-tour-modal-btn" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">Cancel</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-cyber-purple to-fuchsia-600 hover:brightness-110 text-white font-display font-bold text-sm uppercase tracking-wider">Save Tournament</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Poster Lightbox -->
+    <div id="poster-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="relative max-w-4xl w-full flex flex-col items-center">
+            <button id="close-lightbox-btn" class="absolute -top-12 right-0 text-slate-300 hover:text-cyber-cyan text-2xl p-2">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Tournament Poster" class="max-h-[85vh] w-auto rounded-2xl border border-slate-700 shadow-2xl object-contain">
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V";
+        const STORAGE_KEY = "true_madness_tours_v1";
+
+        const DAILY_SCRIMS = [
+            { time: "3:00 PM", label: "Afternoon Lobby", dual: false, entry: "95", pp: "900" },
+            { time: "8:00 PM", label: "Prime Time Lobby", dual: true, t2: { entry: "95", pp: "900" }, t1: { entry: "120", pp: "1,200" } },
+            { time: "10:00 PM", label: "Night Lobby", dual: true, t2: { entry: "95", pp: "900" }, t1: { entry: "120", pp: "1,200" } },
+            { time: "1:00 AM", label: "Late Night Lobby", dual: false, entry: "95", pp: "900" }
+        ];
+
+        const DEFAULT_TOURS = [
+            {
+                id: "tm-3",
+                title: "WINTERFALL S1",
+                date: "TBA",
+                time: "TBA",
+                entry: "290",
+                pp: "12K",
+                format: "Squad",
+                status: "Open",
+                notes: "ALL MATCHES LIVE + CASTING WITH GFX/VFX WORK",
+                poster: "POSTER.jpeg"
+            },
+            {
+                id: "tm-1",
+                title: "TRUE MADNESS Invitational",
+                date: "2026-12-28",
+                time: "9:00 PM PKT",
+                entry: "250",
+                pp: "5,000",
+                format: "Squad | 24 Teams",
+                status: "Open",
+                notes: "Erangel + Miramar. Fair play rules apply.",
+                poster: ""
+            },
+            {
+                id: "tm-2",
+                title: "Winter Championship",
+                date: "2026-12-28",
+                time: "9:00 PM PKT",
+                entry: "300",
+                pp: "10,000",
+                format: "Squad | 24 Teams",
+                status: "Open",
+                notes: "Erangel + Miramar. Fair play rules apply.",
+                poster: "winter-cup.png"
+            }
+        ];
+
+        let currentPosterData = "";
+
+        function showToast(msg, type = "success") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            el.className = `px-4 py-3 rounded-xl text-sm font-semibold shadow-xl border flex items-center gap-2 ${
+                type === "error" ? "bg-rose-950/95 border-rose-500/50 text-rose-200" : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200"
+            }`;
+            el.innerHTML = `<i class="fa-solid ${type === "error" ? "fa-circle-exclamation" : "fa-circle-check"}"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        function renderScrims() {
+            const grid = document.getElementById("scrims-grid");
+            grid.innerHTML = DAILY_SCRIMS.map(s => `
+                <div class="p-6 rounded-2xl bg-cyber-card border ${s.dual ? "border-cyber-purple/40" : "border-slate-800"} flex flex-col justify-between hover:border-cyber-cyan/50 transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-display font-bold text-xl text-white">${s.time}</span>
+                            <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${s.dual ? "bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/40" : "bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30"}">
+                                ${s.dual ? "T1 & T2" : "Standard"}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-5">${s.label}</p>
+                        ${s.dual ? `
+                            <div class="grid grid-cols-2 gap-3 mb-6">
+                                <div class="p-3 rounded-xl bg-obsidian border border-slate-800 text-center">
+                                    <div class="text-[11px] font-bold text-cyber-cyan uppercase mb-1">T2</div>
+                                    <div class="text-xs text-slate-400">Entry ${s.t2.entry}</div>
+                                    <div class="text-sm font-bold text-emerald-400 mt-0.5">${s.t2.pp} PP</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-obsidian border border-cyber-purple/40 text-center">
+                                    <div class="text-[11px] font-bold text-cyber-purple uppercase mb-1">T1</div>
+                                    <div class="text-xs text-slate-400">Entry ${s.t1.entry}</div>
+                                    <div class="text-sm font-bold text-emerald-400 mt-0.5">${s.t1.pp} PP</div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="p-4 rounded-xl bg-obsidian border border-slate-800 mb-6 space-y-2 text-sm">
+                                <div class="flex justify-between"><span class="text-slate-400">Entry</span><strong class="text-white">${s.entry}</strong></div>
+                                <div class="flex justify-between border-t border-slate-800 pt-2"><span class="text-slate-400">Prize Pool</span><strong class="text-emerald-400">${s.pp} PP</strong></div>
+                            </div>
+                        `}
+                    </div>
+                    <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer"
+                       class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-brands fa-whatsapp"></i><span>Book Slot</span>
+                    </a>
+                </div>
+            `).join("");
+        }
+
+        function loadTours() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : DEFAULT_TOURS;
+            } catch {
+                return DEFAULT_TOURS;
+            }
+        }
+
+        function saveTours(tours) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tours));
+        }
+
+        function renderTours() {
+            const tours = loadTours();
+            const grid = document.getElementById("tournaments-grid");
+            const empty = document.getElementById("tournaments-empty");
+
+            if (!tours.length) {
+                grid.innerHTML = "";
+                empty.classList.remove("hidden");
+                return;
+            }
+            empty.classList.add("hidden");
+
+            grid.innerHTML = tours.map(t => `
+                <div class="rounded-2xl bg-cyber-card border border-slate-800 hover:border-cyber-purple/50 overflow-hidden flex flex-col transition-all group">
+                    <div class="relative aspect-video bg-obsidian border-b border-slate-800 overflow-hidden ${t.poster ? "cursor-zoom-in" : ""}"
+                         ${t.poster ? `onclick="openLightbox('${t.poster.replace(/'/g, "\\'")}')"` : ""}>
+                        ${t.poster
+                            ? `<img src="${t.poster}" alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                            : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-600"><i class="fa-regular fa-image text-3xl mb-2"></i><span class="font-display text-xs uppercase tracking-widest">Poster Coming Soon</span></div>`
+                        }
+                        <button onclick="event.stopPropagation(); deleteTour('${t.id}')" title="Delete"
+                                class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/70 hover:bg-rose-600 text-slate-200 flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="text-cyber-purple font-semibold">${t.date} • ${t.time}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${t.status}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-1.5">${t.title}</h3>
+                            <p class="text-xs text-slate-400 mb-4">${t.notes || t.format || "Join WhatsApp channel for details."}</p>
+                        </div>
+                        <div>
+                            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-obsidian border border-slate-800 text-xs mb-4">
+                                <div><span class="text-slate-500 block">Entry</span><strong class="text-white">${t.entry}</strong></div>
+                                <div><span class="text-slate-500 block">Prize Pool</span><strong class="text-emerald-400">${t.pp} PP</strong></div>
+                            </div>
+                            <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer"
+                               class="w-full py-2.5 rounded-xl bg-cyber-purple hover:bg-fuchsia-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                                <i class="fa-brands fa-whatsapp"></i><span>Register Now</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function deleteTour(id) {
+            saveTours(loadTours().filter(t => t.id !== id));
+            renderTours();
+            showToast("Tournament removed");
+        }
+
+        function openLightbox(src) {
+            document.getElementById("lightbox-img").src = src;
+            const el = document.getElementById("poster-lightbox");
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function closeLightbox() {
+            const el = document.getElementById("poster-lightbox");
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        const tourModal = document.getElementById("tour-modal");
+        document.getElementById("open-tour-modal-btn").addEventListener("click", () => {
+            tourModal.classList.remove("hidden");
+            tourModal.classList.add("flex");
+        });
+        const closeTourModal = () => {
+            tourModal.classList.add("hidden");
+            tourModal.classList.remove("flex");
+        };
+        document.getElementById("close-tour-modal-btn").addEventListener("click", closeTourModal);
+        document.getElementById("cancel-tour-modal-btn").addEventListener("click", closeTourModal);
+        document.getElementById("close-lightbox-btn").addEventListener("click", closeLightbox);
+        document.getElementById("poster-lightbox").addEventListener("click", (e) => {
+            if (e.target.id === "poster-lightbox") closeLightbox();
+        });
+
+        function setPosterPreview(src) {
+            currentPosterData = src || "";
+            const wrap = document.getElementById("tour-poster-preview-wrap");
+            const clearBtn = document.getElementById("clear-poster-btn");
+            if (currentPosterData) {
+                document.getElementById("tour-poster-preview").src = currentPosterData;
+                wrap.classList.remove("hidden");
+                clearBtn.classList.remove("hidden");
+            } else {
+                wrap.classList.add("hidden");
+                clearBtn.classList.add("hidden");
+            }
+        }
+
+        document.getElementById("tour-poster-file").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById("tour-poster-url").value = "";
+                setPosterPreview(ev.target.result);
+            };
+            reader.readAsDataURL(file
