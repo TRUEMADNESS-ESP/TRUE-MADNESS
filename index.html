@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRUE MADNESS | Competitive Gaming & Daily Scrims</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#05070e',
+                        cyber: {
+                            dark: '#0b1021',
+                            card: '#11182c',
+                            cyan: '#00f2ff',
+                            purple: '#9d4edd',
+                            pink: '#ff007f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(0, 242, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(157, 78, 221, 0.04) 1px, transparent 1px);
+        }
+        .glow-cyan { box-shadow: 0 0 20px rgba(0, 242, 255, 0.25); }
+        .glow-cyan-hover:hover { box-shadow: 0 0 28px rgba(0, 242, 255, 0.45); }
+        .glow-purple { box-shadow: 0 0 20px rgba(157, 78, 221, 0.28); }
+        .text-glow { text-shadow: 0 0 18px rgba(0, 242, 255, 0.5); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #05070e; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f2ff; }
+    </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-cyber-cyan selection:text-obsidian bg-grid min-h-screen flex flex-col">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-obsidian/85 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="#home" class="flex items-center gap-3 group">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyber-cyan to-cyber-purple p-0.5 glow-cyan transition-transform group-hover:scale-105 overflow-hidden">
+                        <img src="Screenshot 2026-12-21 123524.png" alt="TRUE MADNESS Logo"
+                             class="w-full h-full object-cover rounded-[10px] bg-obsidian">
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-lg sm:text-xl tracking-wider text-white">TRUE MADNESS</span>
+                        <span class="block text-[10px] uppercase tracking-[0.2em] text-cyber-cyan font-semibold">Competitive Arena</span>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+                    <a href="#home" class="text-slate-300 hover:text-cyber-cyan transition-colors">Home</a>
+                    <a href="#scrims" class="text-slate-300 hover:text-cyber-cyan transition-colors">Daily Scrims</a>
+                    <a href="#tournaments" class="text-slate-300 hover:text-cyber-cyan transition-colors">Tournaments</a>
+                    <a href="#contact" class="text-slate-300 hover:text-cyber-cyan transition-colors">Contact</a>
+                    <a href="https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V" target="_blank" rel="noopener noreferrer"
+                       class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold hover:brightness-110 transition-all flex items-center gap-2 shadow-lg shadow-emerald-900/30">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Channel</span>
+                    </a>
+                </nav>
+
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:text-cyber-cyan">
+                    <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-cyber-dark/95 border-b border-slate-800 px-4 pt-2 pb-6 space-y-3">
+            <a href="#home" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/80 hover:text-cyber-cyan font-medium">Home</a>
+            <a href="#scrims" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/80 hover:text-cyber-cyan font-medium">Daily Scrims</a>
+            <a href="#tournaments" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/80 hover:text-cyber-cyan font-medium">Tournaments</a>
+            <a href="#contact" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-slate-800/80 hover:text-cyber-cyan font-medium">Contact</a>
+            <a href="https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V" target="_blank" rel="noopener noreferrer"
+               class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Join WhatsApp Channel</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Hero -->
+        <section id="home" class="relative overflow-hidden py-20 sm:py-28 lg:py-32">
+            <div class="absolute top-10 left-1/4 w-72 h-72 sm:w-96 sm:h-96 bg-cyber-cyan/15 rounded-full blur-[120px] pointer-events-none"></div>
+            <div class="absolute bottom-10 right-1/4 w-72 h-72 sm:w-96 sm:h-96 bg-cyber-purple/20 rounded-full blur-[120px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/90 border border-cyber-cyan/30 mb-8 shadow-lg">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-cyber-cyan">4 Daily Scrim Lobbies Live</span>
+                </div>
+
+                <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white uppercase leading-tight mb-6">
+                    Dominate The Lobby With <br class="hidden sm:block">
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyber-cyan via-blue-400 to-cyber-purple text-glow">TRUE MADNESS</span>
+                </h1>
+
+                <p class="max-w-2xl mx-auto text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed mb-10">
+                    Daily competitive scrims, T1 &amp; T2 lobbies, fast prize pool payouts, and tournament announcements with full posters.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#scrims" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyber-cyan to-blue-500 text-obsidian font-display font-bold text-sm sm:text-base uppercase tracking-wider glow-cyan glow-cyan-hover transition-all flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-crosshairs"></i>
+                        <span>Join Daily Scrims</span>
+                    </a>
+                    <a href="https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V" target="_blank" rel="noopener noreferrer"
+                       class="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900/90 border border-emerald-500/50 hover:border-emerald-400 text-emerald-400 font-display font-bold text-sm sm:text-base uppercase tracking-wider transition-all flex items-center justify-center gap-2.5 hover:bg-emerald-500/10">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                        <span>Join WhatsApp Channel</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Scrims -->
+        <section id="scrims" class="py-20 bg-cyber-dark/60 border-y border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div>
+                        <span class="text-cyber-cyan font-display text-xs uppercase tracking-[0.25em] font-bold">Daily Schedule</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">Daily Scrims &amp; Prize Pools</h2>
+                        <p class="text-slate-400 mt-2 max-w-2xl">
+                            3:00 PM &amp; 1:00 AM lobbies: 95 Entry / 900 PP. 8:00 PM &amp; 10:00 PM lobbies: T2 (95 / 900 PP) and T1 (120 / 1,200 PP).
+                        </p>
+                    </div>
+                </div>
+                <div id="scrims-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- Upcoming Tournaments -->
+        <section id="tournaments" class="py-20 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-6">
+                    <div>
+                        <span class="text-cyber-purple font-display text-xs uppercase tracking-[0.25em] font-bold">Special Events</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2">Upcoming Tournaments</h2>
+                        <p class="text-slate-400 mt-2 max-w-2xl">
+                            Click any poster to view full-screen. Use Admin: Add Tournament to upload a new poster and details.
+                        </p>
+                    </div>
+                    <button id="open-tour-modal-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyber-purple to-fuchsia-600 text-white font-display font-bold text-xs sm:text-sm uppercase tracking-wider glow-purple hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Admin: Add Tournament</span>
+                    </button>
+                </div>
+
+                <div id="tournaments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div id="tournaments-empty" class="hidden text-center py-16 px-4 rounded-2xl bg-cyber-card/50 border border-dashed border-slate-700">
+                    <i class="fa-solid fa-trophy text-4xl text-slate-600 mb-4"></i>
+                    <h3 class="font-display font-bold text-xl text-slate-300">No Upcoming Tournaments Posted</h3>
+                    <p class="text-slate-400 mt-2">Click "Admin: Add Tournament" above to announce your next event.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="py-20 bg-cyber-dark/60 border-t border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                    <div>
+                        <span class="text-cyber-cyan font-display text-xs uppercase tracking-[0.25em] font-bold">Get In Touch</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mt-2 mb-4">Book a Slot or Contact TRUE MADNESS</h2>
+                        <p class="text-slate-300 leading-relaxed mb-8">
+                            Questions about scrim slots, T1/T2 lobbies, or sponsorships? Send a message or join our official WhatsApp channel.
+                        </p>
+                        <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/30">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-white">Official WhatsApp Channel</h3>
+                                    <p class="text-sm text-slate-300 mt-1 mb-4">
+                                        Daily room IDs, slot confirmations, rules, and winner announcements.
+                                    </p>
+                                    <a href="https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-sm transition-colors">
+                                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                                        <span>Follow Channel Now</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="contact-form" class="p-6 sm:p-8 rounded-2xl bg-cyber-card border border-slate-800 shadow-2xl space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="contact-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Name / Team Name *</label>
+                                <input type="text" id="contact-name" required placeholder="e.g. Shadow Squad"
+                                       class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-cyan">
+                            </div>
+                            <div>
+                                <label for="contact-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">WhatsApp / Discord *</label>
+                                <input type="text" id="contact-phone" required placeholder="e.g. +92 300 0000000"
+                                       class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-cyan">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="contact-type" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Inquiry Type *</label>
+                            <select id="contact-type" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-cyan">
+                                <option value="Daily Scrim Slot">Book Daily Scrim Slot</option>
+                                <option value="Tournament Registration">Tournament Registration</option>
+                                <option value="Partnership / Sponsorship">Partnership / Sponsorship</option>
+                                <option value="General Question">General Question</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="contact-message" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Message *</label>
+                            <textarea id="contact-message" rows="4" required placeholder="Team name, preferred scrim slot, or question..."
+                                      class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-cyan resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-cyber-cyan to-blue-500 text-obsidian font-display font-bold text-sm uppercase tracking-wider glow-cyan glow-cyan-hover transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Send Message</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Admin Modal -->
+    <div id="tour-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-2xl bg-cyber-card border border-cyber-purple/50 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-cyber-purple"></i>
+                    <span>Add New Tournament</span>
+                </h3>
+                <button id="close-tour-modal-btn" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="add-tour-form" class="p-6 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tournament Title *</label>
+                    <input type="text" id="tour-title" required placeholder="e.g. TRUE MADNESS Cup S1"
+                           class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Date *</label>
+                        <input type="date" id="tour-date" required class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Time *</label>
+                        <input type="text" id="tour-time" required placeholder="e.g. 9:00 PM PKT" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Entry Fee *</label>
+                        <input type="text" id="tour-entry" required placeholder="e.g. 300" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Prize Pool (PP) *</label>
+                        <input type="text" id="tour-pp" required placeholder="e.g. 10,000" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Format / Slots</label>
+                        <input type="text" id="tour-format" placeholder="e.g. Squad | 24 Teams" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Status</label>
+                        <select id="tour-status" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple">
+                            <option value="Open">Registration Open</option>
+                            <option value="Filling Fast">Filling Fast</option>
+                            <option value="Closed">Slots Full / Closed</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Rules / Notes</label>
+                    <textarea id="tour-notes" rows="2" placeholder="e.g. Erangel + Miramar. No emulators." class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-white focus:outline-none focus:border-cyber-purple resize-none"></textarea>
+                </div>
+
+                <div class="p-4 rounded-xl bg-obsidian/70 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyber-purple">
+                            <i class="fa-regular fa-image mr-1"></i> Tournament Poster (Optional)
+                        </label>
+                        <button type="button" id="clear-poster-btn" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-medium">Remove Poster</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-600 hover:border-cyber-purple text-xs text-slate-300 transition-colors">
+                            <i class="fa-solid fa-upload text-cyber-purple"></i>
+                            <span>Upload from Device</span>
+                            <input type="file" id="tour-poster-file" accept="image/*" class="hidden">
+                        </label>
+                        <input type="url" id="tour-poster-url" placeholder="Or paste image URL..."
+                               class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyber-purple">
+                    </div>
+                    <div id="tour-poster-preview-wrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 aspect-video">
+                        <img id="tour-poster-preview" src="" alt="Poster preview" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" id="cancel-tour-modal-btn" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-cyber-purple to-fuchsia-600 hover:brightness-110 text-white font-display font-bold text-sm uppercase tracking-wider">Save Tournament</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Poster Lightbox -->
+    <div id="poster-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="relative max-w-4xl w-full flex flex-col items-center">
+            <button id="close-lightbox-btn" class="absolute -top-12 right-0 text-slate-300 hover:text-cyber-cyan text-2xl p-2">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Tournament Poster" class="max-h-[85vh] w-auto rounded-2xl border border-slate-700 shadow-2xl object-contain">
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V";
+        const STORAGE_KEY = "true_madness_tours_v1";
+
+        const DAILY_SCRIMS = [
+            { time: "3:00 PM", label: "Afternoon Lobby", dual: false, entry: "95", pp: "900" },
+            { time: "8:00 PM", label: "Prime Time Lobby", dual: true, t2: { entry: "95", pp: "900" }, t1: { entry: "120", pp: "1,200" } },
+            { time: "10:00 PM", label: "Night Lobby", dual: true, t2: { entry: "95", pp: "900" }, t1: { entry: "120", pp: "1,200" } },
+            { time: "1:00 AM", label: "Late Night Lobby", dual: false, entry: "95", pp: "900" }
+        ];
+
+       
+
+        let currentPosterData = "";
+
+        function showToast(msg, type = "success") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            el.className = `px-4 py-3 rounded-xl text-sm font-semibold shadow-xl border flex items-center gap-2 ${
+                type === "error" ? "bg-rose-950/95 border-rose-500/50 text-rose-200" : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200"
+            }`;
+            el.innerHTML = `<i class="fa-solid ${type === "error" ? "fa-circle-exclamation" : "fa-circle-check"}"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        function renderScrims() {
+            const grid = document.getElementById("scrims-grid");
+            grid.innerHTML = DAILY_SCRIMS.map(s => `
+                <div class="p-6 rounded-2xl bg-cyber-card border ${s.dual ? "border-cyber-purple/40" : "border-slate-800"} flex flex-col justify-between hover:border-cyber-cyan/50 transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-display font-bold text-xl text-white">${s.time}</span>
+                            <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${s.dual ? "bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/40" : "bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30"}">
+                                ${s.dual ? "T1 & T2" : "Standard"}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-5">${s.label}</p>
+                        ${s.dual ? `
+                            <div class="grid grid-cols-2 gap-3 mb-6">
+                                <div class="p-3 rounded-xl bg-obsidian border border-slate-800 text-center">
+                                    <div class="text-[11px] font-bold text-cyber-cyan uppercase mb-1">T2</div>
+                                    <div class="text-xs text-slate-400">Entry ${s.t2.entry}</div>
+                                    <div class="text-sm font-bold text-emerald-400 mt-0.5">${s.t2.pp} PP</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-obsidian border border-cyber-purple/40 text-center">
+                                    <div class="text-[11px] font-bold text-cyber-purple uppercase mb-1">T1</div>
+                                    <div class="text-xs text-slate-400">Entry ${s.t1.entry}</div>
+                                    <div class="text-sm font-bold text-emerald-400 mt-0.5">${s.t1.pp} PP</div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="p-4 rounded-xl bg-obsidian border border-slate-800 mb-6 space-y-2 text-sm">
+                                <div class="flex justify-between"><span class="text-slate-400">Entry</span><strong class="text-white">${s.entry}</strong></div>
+                                <div class="flex justify-between border-t border-slate-800 pt-2"><span class="text-slate-400">Prize Pool</span><strong class="text-emerald-400">${s.pp} PP</strong></div>
+                            </div>
+                        `}
+                    </div>
+                    <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer"
+                       class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-brands fa-whatsapp"></i><span>Book Slot</span>
+                    </a>
+                </div>
+            `).join("");
+        }
+
+        function loadTours() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : DEFAULT_TOURS;
+            } catch {
+                return DEFAULT_TOURS;
+            }
+        }
+
+        function saveTours(tours) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(tours));
+        }
+
+        function renderTours() {
+            const tours = loadTours();
+            const grid = document.getElementById("tournaments-grid");
+            const empty = document.getElementById("tournaments-empty");
+
+            if (!tours.length) {
+                grid.innerHTML = "";
+                empty.classList.remove("hidden");
+                return;
+            }
+            empty.classList.add("hidden");
+
+            grid.innerHTML = tours.map(t => `
+                <div class="rounded-2xl bg-cyber-card border border-slate-800 hover:border-cyber-purple/50 overflow-hidden flex flex-col transition-all group">
+                    <div class="relative aspect-video bg-obsidian border-b border-slate-800 overflow-hidden ${t.poster ? "cursor-zoom-in" : ""}"
+                         ${t.poster ? `onclick="openLightbox('${t.poster.replace(/'/g, "\\'")}')"` : ""}>
+                        ${t.poster
+                            ? `<img src="${t.poster}" alt="${t.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+                            : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-600"><i class="fa-regular fa-image text-3xl mb-2"></i><span class="font-display text-xs uppercase tracking-widest">Poster Coming Soon</span></div>`
+                        }
+                        <button onclick="event.stopPropagation(); deleteTour('${t.id}')" title="Delete"
+                                class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/70 hover:bg-rose-600 text-slate-200 flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="text-cyber-purple font-semibold">${t.date} • ${t.time}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${t.status}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white mb-1.5">${t.title}</h3>
+                            <p class="text-xs text-slate-400 mb-4">${t.notes || t.format || "Join WhatsApp channel for details."}</p>
+                        </div>
+                        <div>
+                            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-obsidian border border-slate-800 text-xs mb-4">
+                                <div><span class="text-slate-500 block">Entry</span><strong class="text-white">${t.entry}</strong></div>
+                                <div><span class="text-slate-500 block">Prize Pool</span><strong class="text-emerald-400">${t.pp} PP</strong></div>
+                            </div>
+                            <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer"
+                               class="w-full py-2.5 rounded-xl bg-cyber-purple hover:bg-fuchsia-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                                <i class="fa-brands fa-whatsapp"></i><span>Register Now</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function deleteTour(id) {
+            saveTours(loadTours().filter(t => t.id !== id));
+            renderTours();
+            showToast("Tournament removed");
+        }
+
+        function openLightbox(src) {
+            document.getElementById("lightbox-img").src = src;
+            const el = document.getElementById("poster-lightbox");
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function closeLightbox() {
+            const el = document.getElementById("poster-lightbox");
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        // Modal & Poster Preview
+        const tourModal = document.getElementById("tour-modal");
+        document.getElementById("open-tour-modal-btn").addEventListener("click", () => {
+            tourModal.classList.remove("hidden");
+            tourModal.classList.add("flex");
+        });
+        const closeTourModal = () => {
+            tourModal.classList.add("hidden");
+            tourModal.classList.remove("flex");
+        };
+        document.getElementById("close-tour-modal-btn").addEventListener("click", closeTourModal);
+        document.getElementById("cancel-tour-modal-btn").addEventListener("click", closeTourModal);
+        document.getElementById("close-lightbox-btn").addEventListener("click", closeLightbox);
+        document.getElementById("poster-lightbox").addEventListener("click", (e) => {
+            if (e.target.id === "poster-lightbox") closeLightbox();
+        });
+
+        function setPosterPreview(src) {
+            currentPosterData = src || "";
+            const wrap = document.getElementById("tour-poster-preview-wrap");
+            const clearBtn = document.getElementById("clear-poster-btn");
+            if (currentPosterData) {
+                document.getElementById("tour-poster-preview").src = currentPosterData;
+                wrap.classList.remove("hidden");
+                clearBtn.classList.remove("hidden");
+            } else {
+                wrap.classList.add("hidden");
+                clearBtn.classList.add("hidden");
+            }
+        }
+
+        document.getElementById("tour-poster-file").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById("tour-poster-url").value = "";
+                setPosterPreview(ev.target.result);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById("tour-poster-url").addEventListener("input", (e) => {
+            setPosterPreview(e.target.value.trim());
+        });
+
+        document.getElementById("clear-poster-btn").addEventListener("click", () => {
+            document.getElementById("tour-poster-file").value = "";
+            document.getElementById("tour-poster-url").value = "";
+            setPosterPreview("");
+        });
+
+        document.getElementById("add-tour-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const tours = loadTours();
+            tours.unshift({
+                id: Date.now().toString(),
+                title: document.getElementById("tour-title").value.trim(),
+                date: document.getElementById("tour-date").value,
+                time: document.getElementById("tour-time").value.trim(),
+                entry: document.getElementById("tour-entry").value.trim(),
+                pp: document.getElementById("tour-pp").value.trim(),
+                format: document.getElementById("tour-format").value.trim(),
+                status: document.getElementById("tour-status").value,
+                notes: document.getElementById("tour-notes").value.trim(),
+                poster: currentPosterData || document.getElementById("tour-poster-url").value.trim()
+            });
+            saveTours(tours);
+            renderTours();
+            e.target.reset();
+            setPosterPreview("");
+            closeTourModal();
+            showToast("Tournament published!");
+        });
+
+        document.getElementById("contact-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            e.target.reset();
+            showToast("Inquiry received! Check our WhatsApp channel for fast updates.");
+        });
+
+        // Mobile menu
+        const mobileBtn = document.getElementById("mobile-menu-btn");
+        const mobileMenu = document.getElementById("mobile-menu");
+        mobileBtn.addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
+        document.querySelectorAll(".mobile-link").forEach(a => a.addEventListener("click", () => mobileMenu.classList.add("hidden")));
+
+        renderScrims();
+        renderTours();
+    </script>
+</body>
+</html>
