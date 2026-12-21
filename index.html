@@ -346,7 +346,12 @@
 
     <script>
         const WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029Vb6zZoaBFLgVtKl7ly3V";
+        const BOOKING_WHATSAPP_NUMBER = "923241830413";
         const STORAGE_KEY = "true_madness_tours_v2";
+
+        function getBookingWhatsAppUrl(message) {
+            return `https://wa.me/${BOOKING_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        }
 
         const DAILY_SCRIMS = [
             { time: "3:00 PM", label: "Afternoon Lobby", dual: false, entry: "95", pp: "900" },
@@ -432,6 +437,10 @@
                         <div class="flex justify-between border-t border-slate-800 pt-2"><span class="text-slate-400">Prize Pool</span><strong class="text-emerald-400">${s.pp} PP</strong></div>
                     </div>`;
 
+                const bookingUrl = getBookingWhatsAppUrl(
+                    `I want to book a slot for TRUE MADNESS Daily Scrim (${s.time} - ${s.label}).`
+                );
+
                 return `<div class="p-6 rounded-2xl bg-cyber-card border ${cardBorder} flex flex-col justify-between hover:border-cyber-cyan/50 transition-all">
                     <div>
                         <div class="flex items-center justify-between mb-2">
@@ -441,7 +450,7 @@
                         <p class="text-xs text-slate-400 mb-5">${s.label}</p>
                         ${body}
                     </div>
-                    <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer"
+                    <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer"
                        class="w-full py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
                         <i class="fa-brands fa-whatsapp"></i><span>Book Slot</span>
                     </a>
@@ -476,7 +485,12 @@
             }
             empty.classList.add("hidden");
 
-            grid.innerHTML = tours.map((t, idx) => `
+            grid.innerHTML = tours.map((t, idx) => {
+                const bookingUrl = getBookingWhatsAppUrl(
+                    `I want to book a slot for TRUE MADNESS Tournament: ${t.title} (Entry: ${t.entry}, PP: ${t.pp}).`
+                );
+
+                return `
                 <div class="rounded-2xl bg-cyber-card border border-slate-800 hover:border-cyber-purple/50 overflow-hidden flex flex-col transition-all group">
                     <div class="relative aspect-video bg-obsidian border-b border-slate-800 overflow-hidden ${t.poster ? "cursor-zoom-in poster-trigger" : ""}" data-index="${idx}">
                         ${t.poster
@@ -502,14 +516,15 @@
                                 <div><span class="text-slate-500 block">Entry</span><strong class="text-white">${t.entry}</strong></div>
                                 <div><span class="text-slate-500 block">Prize Pool</span><strong class="text-emerald-400">${t.pp} PP</strong></div>
                             </div>
-                            <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer"
+                            <a href="${bookingUrl}" target="_blank" rel="noopener noreferrer"
                                class="w-full py-2.5 rounded-xl bg-cyber-purple hover:bg-fuchsia-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
-                                <i class="fa-brands fa-whatsapp"></i><span>Register Now</span>
+                                <i class="fa-brands fa-whatsapp"></i><span>Book Slot</span>
                             </a>
                         </div>
                     </div>
                 </div>
-            `).join("");
+            `;
+            }).join("");
 
             const currentTours = loadTours();
             grid.querySelectorAll(".poster-trigger").forEach(el => {
